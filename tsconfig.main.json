@@ -4,7 +4,7 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "outDir": "dist/main",
-    "rootDir": "src",
+    "rootDir": "src/main",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -12,5 +12,6 @@
     "composite": true,
     "types": ["node"]
   },
-  "include": ["src/main/**/*", "src/shared/**/*"]
+  "include": ["src/main/**/*"],
+  "references": [{ "path": "./tsconfig.shared.json" }]
 }
