@@ -1,5 +1,6 @@
 appId: com.alexo.improvetext
 productName: Improve Text
+publish: null
 directories:
   output: out
 files:
