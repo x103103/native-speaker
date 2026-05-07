@@ -46,7 +46,7 @@ A macOS app that lets the user select text in any application, right-click → S
 [Electron main process]
       │  app.requestSingleInstanceLock + 'second-instance' event
       │  parses argv → selected text
-      │  spawns: claude -p --model claude-haiku-4-5 "<prompt>"
+      │  spawns: claude -p --model haiku "<prompt>"
       │  parses JSON {options: string[]}
       ▼
 [Modal BrowserWindow (renderer)]
@@ -69,13 +69,13 @@ A `.workflow` bundle in `~/Library/Services/` appears in the Services submenu id
 | `index.ts` | Entry. `app.whenReady`, single-instance lock, wire up tray + IPC + lifecycle. |
 | `app-lifecycle.ts` | Handles `second-instance` event, extracts text from argv, orchestrates: install-check → modal show → claude call → push result. |
 | `services-installer.ts` | Copies bundled `ImproveText.workflow` from app `Resources/` to `~/Library/Services/`. Runs `/System/Library/CoreServices/pbs -update`. Provides `install()`, `uninstall()`, `isInstalled()`. |
-| `claude-client.ts` | `improve(text: string): Promise<{options: string[]}>`. Spawns `claude -p --model claude-haiku-4-5 <prompt>` via `child_process.spawn`. Strips markdown fences from stdout. `JSON.parse` + zod validation. Throws typed errors: `ClaudeNotFoundError`, `ClaudeExecError`, `ClaudeParseError`. |
+| `claude-client.ts` | `improve(text: string): Promise<{options: string[]}>`. Spawns `claude -p --model haiku <prompt>` via `child_process.spawn`. Strips markdown fences from stdout. `JSON.parse` + zod validation. Throws typed errors: `ClaudeNotFoundError`, `ClaudeExecError`, `ClaudeParseError`. |
 | `prompt.ts` | Exports `buildPrompt(text: string): string`. |
 | `modal-window.ts` | `showLoading()`, `showResult(options)`, `showError(msg)`. Single reusable `BrowserWindow` (frameless, always-on-top, ~480×360, centered on active screen). |
 | `tray.ts` | Menu-bar icon. Items: "Reinstall service", "Uninstall…", "Open logs", "Quit". |
 | `ipc.ts` | `IpcChannels` enum + main-side handlers (`copy`, `close`). |
 | `logger.ts` | Writes to `~/Library/Logs/ImproveText/main.log`. |
-| `config.ts` | Constants: app name, paths, model id (`claude-haiku-4-5`), CLI binary (`claude`). |
+| `config.ts` | Constants: app name, paths, model alias (`haiku`), CLI binary (`claude`). |
 
 ### Renderer (`src/renderer/`)
 
@@ -100,9 +100,9 @@ React app rendered into a single modal window.
   - Input: text from any application.
   - Action: Run Shell Script (`/bin/zsh`, input as arguments):
     ```sh
-    /Applications/Improve\ Text.app/Contents/MacOS/Improve\ Text "$@" &
-    disown
+    open -a "Improve Text" --args "$@"
     ```
+    `open -a` is preferred over launching the binary directly: it re-uses the running instance (triggering Electron's `second-instance` event with argv) and launches the app if not running.
 - `icon.icns` — app + tray icon.
 
 ### Build/dist
@@ -141,7 +141,7 @@ Text to improve:
 ```
 
 Parsing pipeline in `claude-client.ts`:
-1. Run `claude -p --model claude-haiku-4-5 <prompt>`, capture stdout.
+1. Run `claude -p --model haiku <prompt>`, capture stdout.
 2. Strip leading/trailing whitespace.
 3. If wrapped in ` ```json ... ``` ` fences, unwrap.
 4. `JSON.parse`.
