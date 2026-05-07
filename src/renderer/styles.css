@@ -1,0 +1,21 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  font-size: 13px;
+  color: #1d1d1f;
+}
+body { margin: 0; background: transparent; }
+#root { padding: 16px; }
+.centered { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 320px; gap: 12px; }
+.muted { color: #6e6e73; }
+.spinner { width: 24px; height: 24px; border: 3px solid #d2d2d7; border-top-color: #0071e3; border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.header { font-weight: 600; margin-bottom: 8px; }
+.results { display: flex; flex-direction: column; gap: 8px; }
+.option { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid #d2d2d7; border-radius: 8px; background: rgba(255,255,255,0.55); text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.option:hover { background: rgba(0,113,227,0.08); border-color: #0071e3; }
+.option-num { color: #6e6e73; min-width: 14px; }
+.option-text { white-space: pre-wrap; }
+.error { padding: 16px; }
+.error-msg { white-space: pre-wrap; margin-bottom: 12px; }
+.error-actions { display: flex; gap: 8px; justify-content: flex-end; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #d2d2d7; background: white; cursor: pointer; }
