@@ -126,7 +126,7 @@ describe('improveWith', () => {
       return makeProc({ stdout: '{"options":["a","b","c"]}' });
     }) as any;
     await improveWith(spawn, 'hello world');
-    expect(captured!.cmd).toBe('claude');
+    expect(captured!.cmd).toMatch(/(^|\/)claude$/);
     expect(captured!.args).toContain('-p');
     expect(captured!.args).toContain('--model');
     expect(captured!.args).toContain('haiku');

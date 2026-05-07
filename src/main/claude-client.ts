@@ -1,8 +1,9 @@
 import type { spawn as nodeSpawn } from 'node:child_process';
 import { spawn as realSpawn } from 'node:child_process';
 import { z } from 'zod';
-import { CLAUDE_BIN, CLAUDE_MODEL } from './config';
+import { CLAUDE_MODEL } from './config';
 import { buildPrompt } from './prompt';
+import { resolveClaudeBin } from './resolve-claude';
 
 export class ClaudeNotFoundError extends Error {
   constructor() {
@@ -75,7 +76,7 @@ export async function improveWith(
   return new Promise((resolve, reject) => {
     let proc;
     try {
-      proc = spawnFn(CLAUDE_BIN, ['-p', '--model', CLAUDE_MODEL, prompt]);
+      proc = spawnFn(resolveClaudeBin(), ['-p', '--model', CLAUDE_MODEL, prompt]);
     } catch (err) {
       reject(err);
       return;
