@@ -10,7 +10,6 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "composite": true,
-    "declaration": false,
     "types": ["node"]
   },
   "include": ["src/main/**/*", "src/shared/**/*"]
