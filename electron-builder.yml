@@ -1,0 +1,21 @@
+appId: com.alexo.improvetext
+productName: Improve Text
+directories:
+  output: out
+files:
+  - dist/**/*
+  - package.json
+extraResources:
+  - from: resources/ImproveText.workflow
+    to: ImproveText.workflow
+  - from: resources/tray-icon.png
+    to: tray-icon.png
+mac:
+  category: public.app-category.productivity
+  target:
+    - dmg
+  icon: resources/icon.icns
+  hardenedRuntime: false
+  identity: null
+  extendInfo:
+    LSUIElement: true
