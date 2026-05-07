@@ -19,7 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "package": "npm run build && electron-builder --mac dmg",
-    "lint": "tsc -b --noEmit && tsc --noEmit -p tsconfig.renderer.json"
+    "lint": "tsc -b && tsc --noEmit -p tsconfig.renderer.json"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
