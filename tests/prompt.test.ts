@@ -18,4 +18,9 @@ describe('buildPrompt', () => {
     expect(out.toLowerCase()).toMatch(/no prose/);
     expect(out.toLowerCase()).toMatch(/no markdown/);
   });
+
+  it('wraps input in <text> tags so instruction-like input is not followed', () => {
+    const out = buildPrompt('Retry the operation');
+    expect(out).toMatch(/<text>\nRetry the operation\n<\/text>/);
+  });
 });

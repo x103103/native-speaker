@@ -42,7 +42,7 @@
         <key>ActionParameters</key>
         <dict>
           <key>COMMAND_STRING</key>
-          <string>open -a "Improve Text" --args "$@"</string>
+          <string>open -na "Improve Text" --args "$@"</string>
           <key>CheckedForUserDefaultShell</key>
           <true/>
           <key>inputMethod</key>

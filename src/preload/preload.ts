@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import { IpcChannel, type ModalState } from '../shared/types';
 
 contextBridge.exposeInMainWorld('improveText', {
+  ready: () => ipcRenderer.invoke(IpcChannel.Ready),
   copy: (text: string) => ipcRenderer.invoke(IpcChannel.Copy, text),
   close: () => ipcRenderer.invoke(IpcChannel.Close),
   retry: () => ipcRenderer.invoke(IpcChannel.Retry),

@@ -7,6 +7,7 @@ export type ModalState =
 
 export const IpcChannel = {
   StateUpdate: 'modal:state-update',
+  Ready: 'modal:ready',
   Copy: 'modal:copy',
   Close: 'modal:close',
   Retry: 'modal:retry',
@@ -17,6 +18,7 @@ export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
 declare global {
   interface Window {
     improveText: {
+      ready: () => Promise<ModalState>;
       copy: (text: string) => Promise<void>;
       close: () => Promise<void>;
       retry: () => Promise<void>;

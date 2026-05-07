@@ -11,7 +11,7 @@ let busy = false;
 
 function extractText(argv: readonly string[]): string {
   // electron passes flags first; selected text comes as the last positional arg from `open -a ... --args "..."`.
-  const args = argv.slice(1).filter((a) => !a.startsWith('-'));
+  const args = argv.slice(1).filter((a) => !a.startsWith('-') && a !== '.');
   return args.length ? args[args.length - 1] : '';
 }
 
@@ -30,11 +30,15 @@ async function ensureInstalled(): Promise<void> {
 }
 
 async function runImprove(text: string): Promise<void> {
+  log.info(`runImprove called, text length=${text.length}`);
   if (!text.trim()) {
     modal.show({ kind: 'error', message: 'No text was selected.', canRetry: false });
     return;
   }
-  if (busy) return;
+  if (busy) {
+    log.warn('runImprove: busy, dropping invocation');
+    return;
+  }
   busy = true;
   lastInput = text;
   modal.show({ kind: 'loading' });
@@ -77,14 +81,19 @@ export function start(): void {
   }
 
   app.on('second-instance', (_evt, argv) => {
-    void runImprove(extractText(argv));
+    log.info(`second-instance argv: ${JSON.stringify(argv)}`);
+    const text = extractText(argv);
+    log.info(`second-instance extracted text length=${text.length}`);
+    void runImprove(text);
   });
 
   app.whenReady().then(async () => {
+    log.info(`ready; process.argv: ${JSON.stringify(process.argv)}`);
     if (process.platform === 'darwin') app.dock?.hide();
     await ensureInstalled();
 
     registerIpc({
+      getState: () => modal.getState(),
       onCopy: () => modal.close(),
       onClose: () => modal.close(),
       onRetry: () => {

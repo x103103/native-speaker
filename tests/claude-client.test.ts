@@ -75,6 +75,26 @@ describe('improveWith', () => {
     );
   });
 
+  it('handles concatenated/duplicated JSON objects by taking the first', async () => {
+    const spawn = vi.fn(() =>
+      makeProc({
+        stdout: '{"options":["a","b","c"]}{"options":["x","y","z"]}',
+      }),
+    ) as any;
+    const res = await improveWith(spawn, 'hi');
+    expect(res.options).toEqual(['a', 'b', 'c']);
+  });
+
+  it('extracts JSON object surrounded by prose', async () => {
+    const spawn = vi.fn(() =>
+      makeProc({
+        stdout: 'Here you go: {"options":["a","b","c"]} hope this helps',
+      }),
+    ) as any;
+    const res = await improveWith(spawn, 'hi');
+    expect(res.options).toEqual(['a', 'b', 'c']);
+  });
+
   it('throws ClaudeParseError on garbage output', async () => {
     const spawn = vi.fn(() => makeProc({ stdout: 'not json' })) as any;
     await expect(improveWith(spawn, 'hi')).rejects.toBeInstanceOf(

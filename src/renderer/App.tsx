@@ -7,7 +7,10 @@ import { ErrorBanner } from './components/ErrorBanner';
 export function App(): JSX.Element {
   const [state, setState] = useState<ModalState>({ kind: 'loading' });
 
-  useEffect(() => window.improveText.onState(setState), []);
+  useEffect(() => {
+    void window.improveText.ready().then(setState);
+    return window.improveText.onState(setState);
+  }, []);
 
   if (state.kind === 'loading') return <LoadingSpinner />;
   if (state.kind === 'error') {

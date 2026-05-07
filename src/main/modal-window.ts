@@ -2,15 +2,20 @@ import { BrowserWindow, screen } from 'electron';
 import { join } from 'node:path';
 import { IpcChannel, type ModalState } from '../shared/types';
 import { APP_NAME } from './config';
+import { log } from './logger';
 
 const WIDTH = 480;
 const HEIGHT = 360;
 
 let win: BrowserWindow | null = null;
+let currentState: ModalState = { kind: 'loading' };
 
-function rendererUrl(): string {
-  if (process.env.VITE_DEV_SERVER_URL) return process.env.VITE_DEV_SERVER_URL;
-  return `file://${join(__dirname, '..', 'renderer', 'index.html')}`;
+export function getState(): ModalState {
+  return currentState;
+}
+
+function rendererIndex(): string {
+  return join(__dirname, '..', 'renderer', 'index.html');
 }
 
 function preloadPath(): string {
@@ -38,25 +43,31 @@ function ensureWindow(): BrowserWindow {
       preload: preloadPath(),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      sandbox: false,
     },
   });
-  win.loadURL(rendererUrl());
+  win.webContents.on('preload-error', (_e, path, err) => {
+    log.error(`preload-error ${path}: ${err.stack ?? err.message}`);
+  });
+  log.info(`preload path: ${preloadPath()}`);
+  if (process.env.VITE_DEV_SERVER_URL) {
+    win.loadURL(process.env.VITE_DEV_SERVER_URL);
+  } else {
+    win.loadFile(rendererIndex());
+  }
   win.once('ready-to-show', () => win?.show());
   win.on('closed', () => { win = null; });
   return win;
 }
 
 export function show(state: ModalState): void {
+  log.info(`modal.show kind=${state.kind}`);
+  currentState = state;
   const w = ensureWindow();
-  const send = () => w.webContents.send(IpcChannel.StateUpdate, state);
-  if (w.webContents.isLoading()) {
-    w.webContents.once('did-finish-load', send);
-  } else {
-    send();
-  }
+  w.webContents.send(IpcChannel.StateUpdate, state);
   if (!w.isVisible()) w.show();
   w.focus();
+  log.info(`modal.show done; visible=${w.isVisible()}`);
 }
 
 export function close(): void {
