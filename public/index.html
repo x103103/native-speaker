@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Improve Text</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main id="root">
+      <section id="compose" hidden>
+        <h1>Improve Text</h1>
+        <p class="muted">Select text in any app → right-click → Services → Improve Text. Or paste it here.</p>
+        <form id="compose-form">
+          <textarea id="compose-text" rows="6" placeholder="Text to improve…" autofocus></textarea>
+          <div class="actions"><button type="submit" class="primary">Improve <kbd>⌘↵</kbd></button></div>
+        </form>
+      </section>
+
+      <section id="loading" class="centered" hidden>
+        <div class="spinner"></div>
+        <div class="muted">Improving…</div>
+      </section>
+
+      <section id="result" hidden>
+        <div class="header">Pick a rewrite — click or press its number to copy</div>
+        <div id="options" class="results-list"></div>
+        <details class="original">
+          <summary>Original</summary>
+          <p id="original-text"></p>
+        </details>
+      </section>
+
+      <section id="error" class="error" hidden>
+        <div id="error-message" class="error-msg"></div>
+        <div class="actions">
+          <a href="/" class="button">New text</a>
+          <button id="retry" type="button" class="primary">Retry</button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" hidden>Copied</div>
+    </main>
+  </body>
+</html>

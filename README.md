@@ -1,41 +1,37 @@
 # Improve Text
 
-A macOS Services menu entry that rewrites selected text using Claude Code (Haiku) and proposes 3 alternatives.
+A tiny local server (plain Node, no runtime dependencies, ~60 MB RAM) that rewrites selected text with Claude Code (Haiku) and shows 3 options in your default browser.
+
+Flow: select text in any app → right-click → Services → **Improve Text** → a browser tab opens at `http://127.0.0.1:47321/j/<id>` → click an option (or press 1/2/3) to copy it. Opening `http://127.0.0.1:47321/` lets you paste text by hand.
 
 ## Install
 
-1. Download the latest DMG from Releases.
-2. Drag **Improve Text** to /Applications.
-3. Launch once (right-click → Open the first time).
-4. Done — right-click selected text in any app → Services → **Improve Text**.
-
-If the Services entry doesn't appear: System Settings → Keyboard → Keyboard Shortcuts → Services → Text → enable **Improve Text**.
-
-## Requirements
-
-- macOS 12+
-- [Claude Code CLI](https://docs.anthropic.com/claude/claude-code) installed and authenticated (`claude` on PATH).
-
-## Uninstall
-
-Tray menu → **Uninstall…** → confirm. Then drag /Applications/Improve Text.app to Trash.
-
-Manual cleanup if the app is gone first:
+Requires Node 22.18+ (runs the TypeScript directly) and the `claude` CLI, logged in.
 
 ```sh
-rm -rf "$HOME/Library/Services/ImproveText.workflow"
-rm -rf "$HOME/Library/Application Support/ImproveText"
-rm -rf "$HOME/Library/Logs/ImproveText"
-/System/Library/CoreServices/pbs -update
+scripts/install.sh
 ```
+
+This registers a LaunchAgent (`com.improvetext.server`, starts at login, restarted if it dies) and installs the Services entry `~/Library/Services/ImproveText.workflow`. If the Services entry doesn't appear: System Settings → Keyboard → Keyboard Shortcuts → Services → Text → enable **Improve Text**.
+
+Re-run `scripts/install.sh` after moving the repo or changing your Node/Claude install: their absolute paths are baked into the LaunchAgent.
+
+## Updating
+
+- Changes in `public/` (page, styles, scripts) are live on the next page load.
+- Changes in `server/` need a restart: `npm run restart`.
 
 ## Develop
 
 ```sh
-npm install
-npm run dev      # vite + tsc -w + electron
-npm test
-npm run package  # builds DMG into out/
+npm test          # node:test, no install needed
+npm install && npm run typecheck
 ```
 
-Logs: `~/Library/Logs/ImproveText/main.log`.
+Logs: `~/Library/Logs/ImproveText/server.log`.
+
+## Uninstall
+
+```sh
+scripts/uninstall.sh
+```

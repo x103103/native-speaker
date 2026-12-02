@@ -1,8 +1,15 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.shared.json" },
-    { "path": "./tsconfig.main.json" },
-    { "path": "./tsconfig.preload.json" }
-  ]
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true
+  },
+  "include": ["server", "tests"]
 }
