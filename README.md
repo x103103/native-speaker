@@ -35,3 +35,7 @@ Logs: `~/Library/Logs/ImproveText/server.log`.
 ```sh
 scripts/uninstall.sh
 ```
+
+## License
+
+MIT, see `LICENSE`.
