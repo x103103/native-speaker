@@ -1,8 +1,5 @@
 export const HOST = '127.0.0.1';
 export const PORT = Number(process.env.IMPROVE_TEXT_PORT ?? 47321);
-export const CLAUDE_BIN = process.env.CLAUDE_BIN ?? 'claude';
-export const CLAUDE_MODEL = process.env.IMPROVE_TEXT_MODEL ?? 'haiku';
-export const CLAUDE_TIMEOUT_MS = 90_000;
 export const JOB_TTL_MS = 30 * 60_000;
 export const LONG_POLL_MS = 25_000;
 export const MAX_TEXT_BYTES = 100_000;

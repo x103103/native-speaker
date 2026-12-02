@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createServer, request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import { createApp } from '../server/app.ts';
-import { createJobStore } from '../server/jobs.ts';
+import { createApp } from '../../src/web/app.ts';
+import { createJobStore } from '../../src/web/jobs.ts';
 
 let server: Server;
 let base: string;
@@ -16,7 +16,7 @@ before(async () => {
     await gate();
     return [`${t} 1`, `${t} 2`];
   }, 60_000);
-  server = createServer(createApp({ jobs, publicDir: join(import.meta.dirname, '..', 'public'), longPollMs: 50 }));
+  server = createServer(createApp({ jobs, publicDir: join(import.meta.dirname, '..', '..', 'src', 'web', 'public'), longPollMs: 50 }));
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });

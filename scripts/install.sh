@@ -3,7 +3,7 @@
 # Re-run after moving the repo or switching Node/Claude installs: it bakes their absolute paths in.
 set -euo pipefail
 
-WEB_DIR=${0:A:h:h}
+ROOT=${0:A:h:h}
 PORT=${IMPROVE_TEXT_PORT:-47321}
 LABEL=com.improvetext.server
 PLIST=$HOME/Library/LaunchAgents/$LABEL.plist
@@ -40,9 +40,9 @@ cat > "$PLIST" <<EOF
   <array>
     <string>$NODE_BIN</string>
     <string>--disable-warning=ExperimentalWarning</string>
-    <string>$WEB_DIR/server/main.ts</string>
+    <string>$ROOT/src/web/main.ts</string>
   </array>
-  <key>WorkingDirectory</key><string>$WEB_DIR</string>
+  <key>WorkingDirectory</key><string>$ROOT</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key><string>${NODE_BIN:h}:${CLAUDE_BIN:h}:/usr/bin:/bin:/usr/sbin:/sbin</string>
@@ -76,7 +76,7 @@ EOF
 )
 
 rm -rf "$WORKFLOW"
-cp -R "$WEB_DIR/service/ImproveText.workflow" "$WORKFLOW"
+cp -R "$ROOT/src/web/macos-service/ImproveText.workflow" "$WORKFLOW"
 plutil -replace actions.0.action.ActionParameters.COMMAND_STRING -string "$trigger_command" "$WORKFLOW/Contents/document.wflow"
 /System/Library/CoreServices/pbs -update
 

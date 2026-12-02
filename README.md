@@ -18,8 +18,8 @@ Re-run `scripts/install.sh` after moving the repo or changing your Node/Claude i
 
 ## Updating
 
-- Changes in `public/` (page, styles, scripts) are live on the next page load.
-- Changes in `server/` need a restart: `npm run restart`.
+- Changes in `src/web/public/` (page, styles, scripts) are live on the next page load.
+- Changes in `src/` need a restart: `npm run restart`.
 
 ## Develop
 

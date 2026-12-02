@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { ImproveError, improve, parseOptions, type SpawnFn } from '../server/claude.ts';
+import { ImproveError, improveText, type SpawnFn } from '../../src/core/index.ts';
+import { parseOptions } from '../../src/core/parse.ts';
 
 describe('parseOptions', () => {
   it('parses clean JSON', () => {
@@ -18,19 +19,19 @@ describe('parseOptions', () => {
   });
 
   it('rejects too few or too many options', () => {
-    assert.throws(() => parseOptions('{"options":["only"]}'), ImproveError);
-    assert.throws(() => parseOptions('{"options":["a","b","c","d"]}'), ImproveError);
+    assert.throws(() => parseOptions('{"options":["only"]}'), { kind: 'bad-response' });
+    assert.throws(() => parseOptions('{"options":["a","b","c","d"]}'), { kind: 'bad-response' });
   });
 
   it('rejects garbage', () => {
-    assert.throws(() => parseOptions('not json'), ImproveError);
-    assert.throws(() => parseOptions('null'), ImproveError);
+    assert.throws(() => parseOptions('not json'), { kind: 'bad-response' });
+    assert.throws(() => parseOptions('null'), { kind: 'bad-response' });
   });
 });
 
 function fakeSpawn(opts: { stdout?: string; stderr?: string; code?: number; error?: NodeJS.ErrnoException }) {
   const calls: { cmd: string; args: string[]; stdin: string }[] = [];
-  const spawnFn = ((cmd: string, args: string[]) => {
+  const spawn = ((cmd: string, args: string[]) => {
     const proc = Object.assign(new EventEmitter(), {
       stdin: new PassThrough(),
       stdout: new PassThrough(),
@@ -47,23 +48,37 @@ function fakeSpawn(opts: { stdout?: string; stderr?: string; code?: number; erro
     });
     return proc;
   }) as unknown as SpawnFn;
-  return { spawnFn, calls };
+  return { spawn, calls };
 }
 
-describe('improve', () => {
+describe('improveText', () => {
   it('sends the prompt on stdin with tools disabled and returns options', async () => {
-    const { spawnFn, calls } = fakeSpawn({ stdout: '{"options":["a","b","c"]}' });
-    assert.deepEqual(await improve('hello world', spawnFn), ['a', 'b', 'c']);
+    const { spawn, calls } = fakeSpawn({ stdout: '{"options":["a","b","c"]}' });
+    assert.deepEqual(await improveText('hello world', { spawn }), ['a', 'b', 'c']);
     assert.match(calls[0].stdin, /<text>\nhello world\n<\/text>/);
     assert.deepEqual(calls[0].args.slice(0, 5), ['-p', '--model', 'haiku', '--tools', '']);
   });
 
-  it('reports a missing CLI', async () => {
-    const error = Object.assign(new Error('nope'), { code: 'ENOENT' });
-    await assert.rejects(improve('hi', fakeSpawn({ error }).spawnFn), /CLI not found/);
+  it('rejects blank input without calling Claude', async () => {
+    const { spawn, calls } = fakeSpawn({});
+    await assert.rejects(improveText('  \n', { spawn }), (err: ImproveError) => {
+      assert.equal(err.kind, 'empty-input');
+      assert.equal(err.retryable, false);
+      return true;
+    });
+    assert.equal(calls.length, 0);
   });
 
-  it('reports a non-zero exit with stderr', async () => {
-    await assert.rejects(improve('hi', fakeSpawn({ code: 1, stderr: 'boom' }).spawnFn), /exit 1[\s\S]*boom/);
+  it('reports a missing CLI as not retryable', async () => {
+    const error = Object.assign(new Error('nope'), { code: 'ENOENT' });
+    await assert.rejects(improveText('hi', fakeSpawn({ error })), { kind: 'cli-missing', retryable: false });
+  });
+
+  it('reports a non-zero exit with stderr as retryable', async () => {
+    await assert.rejects(improveText('hi', fakeSpawn({ code: 1, stderr: 'boom' })), {
+      kind: 'cli-failed',
+      retryable: true,
+      message: /exit 1[\s\S]*boom/,
+    });
   });
 });

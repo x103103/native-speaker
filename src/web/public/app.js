@@ -65,7 +65,7 @@ async function poll(id) {
     if (!res.ok) return showError(await res.text(), false);
     const job = await res.json();
     if (job.status === 'done') return renderResult(job);
-    if (job.status === 'error') return showError(job.message, job.text.trim().length > 0);
+    if (job.status === 'error') return showError(job.message, job.retryable);
   }
 }
 

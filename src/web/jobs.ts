@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { ImproveError } from '../core/index.ts';
 
 export type JobState =
   | { status: 'pending' }
   | { status: 'done'; options: string[] }
-  | { status: 'error'; message: string };
+  | { status: 'error'; message: string; retryable: boolean };
 
 export interface Job {
   id: string;
@@ -20,27 +21,23 @@ export interface JobStore {
   retry(id: string): Job | undefined;
 }
 
-function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+function errorState(err: unknown): JobState {
+  if (err instanceof ImproveError) return { status: 'error', message: err.message, retryable: err.retryable };
+  return { status: 'error', message: err instanceof Error ? err.message : String(err), retryable: true };
 }
 
 export function createJobStore(improve: Improver, ttlMs: number): JobStore {
   const jobs = new Map<string, Job>();
 
   function run(job: Job): void {
-    if (!job.text.trim()) {
-      job.state = { status: 'error', message: 'No text was selected.' };
-      job.settled = Promise.resolve();
-      return;
-    }
     job.state = { status: 'pending' };
     job.settled = improve(job.text).then(
       (options) => {
         job.state = { status: 'done', options };
       },
       (err) => {
-        console.error(`job ${job.id} failed: ${messageOf(err)}`);
-        job.state = { status: 'error', message: messageOf(err) };
+        job.state = errorState(err);
+        if (!(err instanceof ImproveError) || err.kind !== 'empty-input') console.error(`job ${job.id} failed:`, err);
       },
     );
   }
